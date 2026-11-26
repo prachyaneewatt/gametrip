@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกมทายคำ · 30 ชุด</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d0f13;
+    --ink:#f7f3ea;
+    --dim:#8b93a3;
+    --line:rgba(247,243,234,.12);
+    --ok:#2fbf71;
+    --ok-d:#1d8f53;
+    --skip:#f2a33c;
+    --skip-d:#c9821f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #1d2431 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 110%, #1a2029 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Sans Thai","Noto Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+    overflow:hidden;
+  }
+  .app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+  .screen{
+    grid-area:1/1;
+    display:none;
+    flex-direction:column;
+    padding:max(18px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));
+    opacity:0;min-height:0;min-width:0;overflow:hidden;
+  }
+  .screen.active{display:flex;opacity:1;animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- 1. home ---------- */
+  .home{padding-top:max(24px,env(safe-area-inset-top))}
+  .home-head{width:100%;max-width:760px;margin:0 auto 18px}
+  .kicker{font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+  h1{font-size:clamp(24px,5.4vw,32px);line-height:1.15;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+  .sub{margin:0;color:var(--dim);font-size:14px}
+  .grid-wrap{flex:1;width:100%;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 2px 20px}
+  .grid{
+    width:100%;max-width:760px;margin:0 auto;
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;
+  }
+  .tile{
+    aspect-ratio:1/.88;border-radius:18px;cursor:pointer;font:inherit;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:linear-gradient(180deg,#1a1f28,#131720);
+    border:1px solid var(--line);
+    transition:transform .15s ease,border-color .15s,background .15s;
+  }
+  .tile:hover{transform:translateY(-2px);border-color:rgba(247,243,234,.32);background:linear-gradient(180deg,#1f2530,#161b24)}
+  .tile:active{transform:scale(.97)}
+  .tile b{font-size:clamp(24px,6vw,30px);font-weight:700;letter-spacing:.02em;line-height:1}
+  .tile b.sm{font-size:clamp(19px,4.6vw,24px)}
+  .tile span{font-size:11.5px;color:var(--dim)}
+
+  /* ---------- 2. ready ---------- */
+  .ready-wrap{margin:auto;display:flex;flex-direction:column;align-items:center;gap:26px;text-align:center}
+  .badge{
+    font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);
+    border:1px solid var(--line);border-radius:999px;padding:7px 18px;
+  }
+  .start{
+    width:min(54vw,220px);height:min(54vw,220px);border-radius:50%;
+    border:0;cursor:pointer;font:inherit;
+    font-size:clamp(30px,7vw,40px);font-weight:700;color:#08150e;
+    background:radial-gradient(circle at 32% 26%,#6ff0ab,var(--ok) 58%,var(--ok-d));
+    box-shadow:0 22px 60px -18px rgba(47,191,113,.75), inset 0 2px 0 rgba(255,255,255,.35);
+    transition:transform .16s ease,box-shadow .16s;
+  }
+  .start:hover{transform:scale(1.03)}
+  .start:active{transform:scale(.97)}
+  .hint{max-width:370px;margin:0;color:#a3acbb;font-size:14.5px;line-height:1.7}
+  .hint b{color:var(--ink);font-weight:600}
+
+  /* ---------- 3. play ---------- */
+  .hud{display:flex;align-items:center;gap:12px;min-height:44px}
+  .ghost{
+    width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:transparent;border:1px solid var(--line);color:var(--dim);
+    font-size:17px;cursor:pointer;font-family:inherit;flex:0 0 40px;
+  }
+  .ghost:hover{color:var(--ink);border-color:rgba(247,243,234,.3)}
+  .left{font-size:12.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+  .score{
+    margin-left:auto;display:flex;align-items:baseline;gap:4px;
+    background:rgba(247,243,234,.06);border:1px solid var(--line);
+    border-radius:999px;padding:6px 14px;
+  }
+  .score b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+  .score i{font-style:normal;font-size:12px;color:var(--dim)}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;min-height:0}
+  .word{
+    font-family:"IBM Plex Sans Thai Looped","IBM Plex Sans Thai",system-ui,sans-serif;
+    font-weight:700;
+    font-size:clamp(44px,13vw,116px);
+    line-height:1.14;text-align:center;letter-spacing:-.02em;
+    max-width:14ch;word-break:break-word;
+    animation:pop .22s cubic-bezier(.2,.9,.25,1);
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+  .track{width:min(320px,68vw);height:6px;border-radius:99px;background:rgba(247,243,234,.22);overflow:hidden}
+  .track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ce39a,var(--ok));border-radius:99px;transition:width .3s ease}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:14px}
+  .btn{
+    border:0;border-radius:20px;padding:22px 12px;font:inherit;font-size:22px;font-weight:700;
+    cursor:pointer;transition:transform .13s ease,filter .13s;color:#0b0d10;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.975)}
+  .btn.ok{background:linear-gradient(180deg,#5ce39a,var(--ok));box-shadow:0 14px 34px -16px rgba(47,191,113,.8)}
+  .btn.skip{background:linear-gradient(180deg,#ffc46b,var(--skip));box-shadow:0 14px 34px -16px rgba(242,163,60,.7)}
+  .actions.lock .btn{filter:saturate(.55) brightness(.85)}
+
+  /* ---------- 4. done ---------- */
+  .done{flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .done .big{font-size:clamp(64px,18vw,112px);font-weight:700;line-height:1;margin:4px 0 0;font-variant-numeric:tabular-nums}
+  .done .of{color:var(--dim);font-size:15px}
+  .reveal{margin:16px 0 0;color:var(--dim);font-size:14px;line-height:1.7}
+  .reveal b{color:var(--ink);font-weight:600}
+  .done-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
+  .pill{
+    border:1px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:999px;padding:12px 22px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  }
+  .pill.primary{background:var(--ink);color:#0b0d10;border-color:transparent}
+  .pill:hover{opacity:.9}
+  @media (max-width:520px){
+    .actions{gap:10px}
+    .btn{font-size:20px;padding:20px 10px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 1 : เลือกชุด -->
+  <section class="screen active home" id="screen-home">
+    <div class="home-head">
+      <p class="kicker">เกมทายคำ</p>
+      <h1>เลือกชุดคำ</h1>
+      <p class="sub">30 ชุด · ชุดละ 30 คำ · ขึ้นต้นเสียงพยางค์แรกเดียวกัน</p>
+    </div>
+    <div class="grid-wrap"><div class="grid" id="setGrid"></div></div>
+  </section>
+
+  <!-- 2 : พร้อมเริ่ม -->
+  <section class="screen" id="screen-ready">
+    <div class="hud"><button class="ghost" id="backHome" aria-label="กลับ">←</button></div>
+    <div class="ready-wrap">
+      <div class="badge" id="readyBadge">ชุด A</div>
+      <button class="start" id="startBtn">เริ่ม</button>
+      <p class="hint">กด <b>ถูก</b> ได้ 1 คะแนน · กด <b>ข้าม</b> ไม่ได้คะแนน และคำนั้นจะวนกลับมาเมื่อคำที่เหลือในรอบนี้แสดงครบ</p>
+    </div>
+  </section>
+
+  <!-- 3 : เล่น -->
+  <section class="screen" id="screen-play">
+    <div class="hud">
+      <button class="ghost" id="quitBtn" aria-label="ออก">←</button>
+      <span class="left" id="leftNum">เหลือ 30 คำ</span>
+      <div class="score"><b id="scoreNum">0</b><i id="scoreOf">/ 30</i></div>
+    </div>
+    <div class="stage">
+      <div class="word" id="word" aria-live="polite"></div>
+      <div class="track"><i id="bar"></i></div>
+    </div>
+    <div class="actions" id="actions">
+      <button class="btn skip" id="skipBtn">ข้าม</button>
+      <button class="btn ok" id="okBtn">ถูก</button>
+    </div>
+  </section>
+
+  <!-- 4 : จบ -->
+  <section class="screen done" id="screen-done">
+    <p class="kicker">ครบทั้งชุดแล้ว</p>
+    <div class="big" id="finalScore">0</div>
+    <div class="of">คะแนนเต็ม <span id="maxScore">30</span></div>
+    <p class="reveal" id="reveal"></p>
+    <div class="done-actions">
+      <button class="pill primary" id="againBtn">เล่นชุดนี้อีกครั้ง</button>
+      <button class="pill" id="homeBtn">เลือกชุดอื่น</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const SETS = [{"head":"ใจ","words":["ใจความ","ใจกลาง","ใจคอ","ใจรัก","ใจหาย","ใจสั่น","ใจเต้น","ใจสลาย","ใจชื้น","ใจฝ่อ","ใจเสีย","ใจลอย","ใจดี","ใจร้าย","ใจแข็ง","ใจอ่อน","ใจเย็น","ใจร้อน","ใจดำ","ใจกว้าง","ใจแคบ","ใจน้อย","ใจใหญ่","ใจป้ำ","ใจหิน","ใจเสาะ","ใจหนักแน่น","ใจเดียวกัน","ใจหายวาบ","ใจจดใจจ่อ"]},{"head":"ขี้","words":["ขี้ไคล","ขี้ตา","ขี้หู","ขี้มูก","ขี้ผึ้ง","ขี้เถ้า","ขี้เลื่อย","ขี้ฝุ่น","ขี้ปาก","ขี้บ่น","ขี้คุย","ขี้ปด","ขี้โม้","ขี้จุ๊","ขี้ตู่","ขี้ฉ้อ","ขี้เกียจ","ขี้เหนียว","ขี้ขลาด","ขี้กลัว","ขี้อาย","ขี้ลืม","ขี้โกง","ขี้ขโมย","ขี้เล่น","ขี้งอน","ขี้โมโห","ขี้อิจฉา","ขี้ระแวง","ขี้หลงขี้ลืม"]},{"head":"ตัว","words":["ตัวกลาง","ตัวการ","ตัวจริง","ตัวตน","ตัวต่อ","ตัวเลข","ตัวอย่าง","ตัวแทน","ตัวเอง","ตัวพิมพ์","ตัวอ่อน","ตัวเมีย","ตัวผู้","ตัวเมือง","ตัวบท","ตัวแปร","ตัวเลือก","ตัวเล็ก","ตัวร้อน","ตัวเหลือง","ตัวเบา","ตัวเปล่า","ตัวแสบ","ตัวเก๋า","ตัวยุ่ง","ตัวสั่น","ตัวประกัน","ตัวละคร","ตัวอักษร","ตัวตั้งตัวตี"]},{"head":"ปาก","words":["ปากกา","ปากทาง","ปากน้ำ","ปากท้อง","ปากเสียง","ปากคำ","ปากซอย","ปากตรอก","ปากอ่าว","ปากเรือ","ปากคีบ","ปากสว่าง","ปากไม้","ปากกล้า","ปากจัด","ปากมาก","ปากกว้าง","ปากหนัก","ปากเบา","ปากหวาน","ปากเปราะ","ปากเสีย","ปากแข็ง","ปากร้าย","ปากโป้ง","ปากพล่อย","ปากแม่น้ำ","ปากต่อปาก","ปากปลาร้า","ปากกัดตีนถีบ"]},{"head":"หัว","words":["หัวใจ","หัวเข่า","หัวข้อ","หัวหน้า","หัวหอม","หัวมุม","หัวแถว","หัวไหล่","หัวอก","หัวหอก","หัวนม","หัวข่าว","หัวเรื่อง","หัวล้าน","หัวดื้อ","หัวอ่อน","หัวไว","หัวใส","หัวทึบ","หัวปั่น","หัวด้วน","หัวแข็ง","หัวแล่น","หัวแหลม","หัวเราะ","หัวหมุน","หัวกะทิ","หัวบันได","หัวขี้เลื่อย","หัวปักหัวปำ"]},{"head":"หน้า","words":["หน้ากาก","หน้าผา","หน้าต่าง","หน้าอก","หน้าผาก","หน้าหนาว","หน้าแล้ง","หน้าร้อน","หน้าฝน","หน้าจอ","หน้าตา","หน้าที่","หน้าปก","หน้าด้าน","หน้าบาง","หน้าใหญ่","หน้าตาย","หน้าหวาน","หน้าหนา","หน้าเข้ม","หน้าชา","หน้าแตก","หน้าเสีย","หน้ามืด","หน้าซีด","หน้าแดง","หน้าตาเฉย","หน้าถอดสี","หน้ากระดาน","หน้าซื่อใจคด"]},{"head":"ตา","words":["ตากล้อง","ตาขาว","ตาดำ","ตาแดง","ตาชั่ง","ตาข่าย","ตาเดียว","ตาตี่","ตาถั่ว","ตาตุ่ม","ตาแก่","ตาโต","ตาคม","ตาไว","ตาแข็ง","ตาหวาน","ตาเหล่","ตาเหลือง","ตาพร่า","ตาฟาง","ตาบอด","ตาหยี","ตาลาย","ตาลุก","ตาเหลือก","ตาค้าง","ตาบอดสี","ตาน้ำข้าว","ตาละห้อย","ตาลีตาเหลือก"]},{"head":"น้ำ","words":["น้ำปลา","น้ำตาล","น้ำแข็ง","น้ำมัน","น้ำพริก","น้ำส้ม","น้ำหวาน","น้ำฝน","น้ำค้าง","น้ำตา","น้ำนม","น้ำผึ้ง","น้ำเกลือ","น้ำดื่ม","น้ำพุ","น้ำหมึก","น้ำจืด","น้ำเค็ม","น้ำอุ่น","น้ำร้อน","น้ำฝาด","น้ำเน่า","น้ำขึ้น","น้ำลง","น้ำลด","น้ำท่วม","น้ำประปา","น้ำทะเล","น้ำตาไหล","น้ำพักน้ำแรง"]},{"head":"คอ","words":["คอขวด","คอคอด","คอเสื้อ","คอตั้ง","คอวี","คอเต่า","คอเชิ้ต","คอซอง","คอจีน","คอหอย","คอห่าน","คอตีบ","คอพอก","คอกลม","คอแบะ","คอบัว","คอปาด","คอเต็บ","คอสอง","คอไฟ","คอแข็ง","คอแห้ง","คออ่อน","คอสูง","คอตก","คอพับ","คอตั้งบ่า","คอทองแดง","คอเดียวกัน","คอขาดบาดตาย"]},{"head":"ท้อง","words":["ท้องฟ้า","ท้องน้ำ","ท้องนา","ท้องหมู","ท้องขึ้น","ท้องถิ่น","ท้องที่","ท้องเรื่อง","ท้องทุ่ง","ท้องแขน","ท้องคุ้ง","ท้องน่อง","ท้องน้อย","ท้องแบน","ท้องว่าง","ท้องแห้ง","ท้องแข็ง","ท้องอืด","ท้องเฟ้อ","ท้องแก่","ท้องคลอง","ท้องผูก","ท้องเดิน","ท้องเสีย","ท้องร่วง","ท้องพอง","ท้องทะเล","ท้องพระโรง","ท้องสำนวน","ท้องคัดท้องแข็ง"]},{"head":"มือ","words":["มือถือ","มือขวา","มือซ้าย","มือปืน","มือปราบ","มือสอง","มือใหม่","มือโปร","มือหนึ่ง","มือบอน","มือกาว","มือจับ","มือมืด","มือหนัก","มือเบา","มือไว","มือเติบ","มือขึ้น","มือเย็น","มือร้อน","มืออ่อน","มือแข็ง","มือเก่า","มือเปล่า","มือดี","มือตก","มือที่สาม","มืออาชีพ","มือสะอาด","มือไวใจเร็ว"]},{"head":"กำ","words":["กำหนด","กำไร","กำนัล","กำลัง","กำเนิด","กำไล","กำแพง","กำปั้น","กำยาน","กำพืด","กำนัน","กำพร้า","กำจัด","กำชับ","กำกับ","กำบัง","กำราบ","กำเดา","กำจาย","กำซาบ","กำมือ","กำเริบ","กำสรวล","กำกวม","กำแหง","กำยำ","กำมะหยี่","กำมะถัน","กรรมกร","กำปั้นทุบดิน"]},{"head":"ทำ","words":["ทำเล","ทำเนียบ","ทำนอง","ธรรมะ","ทำนา","ทำสวน","ทำไร่","ทำครัว","ทำบุญ","ทำบาป","ทำโทษ","ทำร้าย","ทำลาย","ทำนาย","ทำท่า","ทำตัว","ทำใจ","ทำคลอด","ทำขวัญ","ทำศพ","ทำแท้ง","ทำรัง","ทำงาน","ทำเป็น","ทำคุณ","ทำตาม","ธรรมดา","ธรรมชาติ","ทำกับข้าว","ทำนุบำรุง"]},{"head":"ตก","words":["ตกขาว","ตกค่ำ","ตกใจ","ตกแต่ง","ตกปลา","ตกเบ็ด","ตกผลึก","ตกค้าง","ตกข่าว","ตกเลือด","ตกลง","ตกหล่น","ตกนรก","ตกดึก","ตกไข่","ตกข้าว","ตกเป็น","ตกน้ำ","ตกทอด","ตกงาน","ตกยาก","ตกอับ","ตกต่ำ","ตกหนัก","ตกฮวบ","ตกศึก","ตกรางวัล","ตกหลุมรัก","ตกตะลึง","ตกปากรับคำ"]},{"head":"ขึ้น","words":["ขึ้นฉ่าย","ขึ้นกับ","ขึ้นครู","ขึ้นชื่อ","ขึ้นต้น","ขึ้นบก","ขึ้นปาก","ขึ้นฝั่ง","ขึ้นรถ","ขึ้นรา","ขึ้นศาล","ขึ้นสนิม","ขึ้นกล้อง","ขึ้นสาย","ขึ้นหน้า","ขึ้นหิ้ง","ขึ้นห้อง","ขึ้นอยู่","ขึ้นเขียง","ขึ้นเงา","ขึ้นเงิน","ขึ้นเสียง","ขึ้นใจ","ขึ้นคอ","ขึ้นหม้อ","ขึ้นคาน","ขึ้นทะเบียน","ขึ้นบัญชี","ขึ้นราคา","ขึ้นชื่อลือชา"]},{"head":"เสีย","words":["เสียใจ","เสียหน้า","เสียหาย","เสียชื่อ","เสียเงิน","เสียแรง","เสียหลัก","เสียแต้ม","เสียขวัญ","เสียดาย","เสียตัว","เสียท่า","เสียปาก","เสียสัตย์","เสียโฉม","เสียรูป","เสียชีพ","เสียแผน","เสียคน","เสียที","เสียทรง","เสียรู้","เสียหู","เสียเปรียบ","เสียเปล่า","เสียเชิง","เสียเวลา","เสียชีวิต","เสียน้ำใจ","เสียกำลังใจ"]},{"head":"กิน","words":["กินโต๊ะ","กินแจ","กินรุก","กินข้าว","กินที่","กินลม","กินน้ำ","กินแรง","กินแถว","กินนอน","กินตัว","กินตา","กินทาง","กินบุญ","กินเจ","กินเลี้ยง","กินเส้น","กินแหนง","กินรวบ","กินขาด","กินดิบ","กินใน","กินความ","กินหน้า","กินเปล่า","กินใจ","กินเวลา","กินสินบน","กินไม่ลง","กินน้ำเห็นปลิง"]},{"head":"เล่น","words":["เล่นกล","เล่นคำ","เล่นไพ่","เล่นหุ้น","เล่นแชร์","เล่นงาน","เล่นชู้","เล่นม้า","เล่นพวก","เล่นลิ้น","เล่นหน้า","เล่นหัว","เล่นแง่","เล่นตา","เล่นเพื่อน","เล่นสวน","เล่นพระ","เล่นอุตริ","เล่นลม","เล่นหาง","เล่นเงา","เล่นเบี้ย","เล่นกล้าม","เล่นทุ่ง","เล่นตัว","เล่นตลก","เล่นการเมือง","เล่นสำนวน","เล่นขายของ","เล่นหูเล่นตา"]},{"head":"เสียง","words":["เสียงกรน","เสียงเพลง","เสียงพูด","เสียงร้อง","เสียงสวด","เสียงเอก","เสียงเตือน","เสียงอ่าน","เสียงเงียบ","เสียงดัง","เสียงดี","เสียงหวาน","เสียงห้าว","เสียงแหบ","เสียงแหลม","เสียงทุ้ม","เสียงแปร่ง","เสียงเหน่อ","เสียงอ่อน","เสียงกร้าว","เสียงต่ำ","เสียงแก้ว","เสียงสั่น","เสียงแตก","เสียงก้อง","เสียงขู่","เสียงดนตรี","เสียงสะท้อน","เสียงหัวเราะ","เสียงอ่อนเสียงหวาน"]},{"head":"ตะ","words":["ตะกร้า","ตะเกียง","ตะเกียบ","ตะขอ","ตะปู","ตะกั่ว","ตะกร้อ","ตะบอง","ตะไคร้","ตะขาบ","ตะวัน","ตะกอน","ตะคริว","ตะโพก","ตะไบ","ตะแกรง","ตะโกน","ตะคอก","ตะเบ็ง","ตะลุย","ตะปบ","ตะกาย","ตะล่อม","ตะครุบ","ตะกละ","ตะลึง","ตะปูควง","ตะบองเพชร","ตะพาบน้ำ","ตะกละตะกลาม"]},{"head":"สะ","words":["สะพาน","สะดือ","สะโพก","สะเก็ด","สะตอ","สะเดา","สะใภ้","สะเอว","สะสม","สะสาง","สะท้อน","สะเทือน","สะดุ้ง","สะอึก","สะอื้น","สะกด","สะบัด","สะพาย","สะดุด","สะกิด","สะพัด","สะดวก","สะอาด","สะเพร่า","สะพรึง","สะใจ","สะพานลอย","สะดุดตา","สะกิดใจ","สะดวกสบาย"]},{"head":"ระ","words":["ระดับ","ระบบ","ระยะ","ระเบียบ","ระเบียง","ระเบียน","ระนาด","ระเบิด","ระบำ","ระฆัง","ระลอก","ระวัง","ระบาย","ระเหย","ระบาด","ระบุ","ระลึก","ระดม","ระเริง","ระทม","ระทึก","ระแวง","ระอุ","ระอา","ระคาย","ระยับ","ระดับน้ำ","ระดมพล","ระวังตัว","ระเบิดเวลา"]},{"head":"ละ","words":["ละคร","ละลอก","ละเมียด","ละมุด","ละมั่ง","ละหุ่ง","ละออง","ละแวก","ละหมาด","ละเลย","ละลาย","ละทิ้ง","ละเว้น","ละเมอ","ละเลง","ละเมิด","ละวาง","ละเหย","ละเอียด","ละมุน","ละโมบ","ละม้าย","ละอาย","ละออ","ละม่อม","ละลวย","ละครสัตว์","ละติจูด","ละสายตา","ละมุนละไม"]},{"head":"ตี","words":["ตีหนึ่ง","ตีสอง","ตีสาม","ตีห้า","ตีความ","ตีพิมพ์","ตีเสมอ","ตีปีก","ตีแผ่","ตีรวน","ตีจาก","ตีเกลียว","ตีวง","ตีสนิท","ตีหน้า","ตีตลาด","ตีคู่","ตีข่าว","ตีตั๋ว","ตีกลับ","ตีโต้","ตีเมือง","ตีไก่","ตีทอง","ตีค่า","ตีตื้น","ตีลังกา","ตีราคา","ตีสองหน้า","ตีโพยตีพาย"]},{"head":"อา","words":["อาหาร","อาลัว","อากาศ","อาการ","อาคาร","อาจารย์","อารมณ์","อาชีพ","อาญา","อาวุธ","อาทิตย์","อาคม","อาภรณ์","อาราม","อาศรม","อาณา","อาศัย","อาเจียน","อาฆาต","อายัด","อาลัย","อาทร","อาวรณ์","อาสา","อาภัพ","อารี","อาหารเช้า","อาณาเขต","อาละวาด","อาหารทะเล"]},{"head":"กระ","words":["กระจก","กระดาษ","กระทะ","กระต่าย","กระถาง","กระเป๋า","กระสุน","กระเทียม","กระทง","กระบอก","กระบวน","กระดูก","กระโปรง","กระซิบ","กระโดด","กระชาก","กระตุก","กระแทก","กระทุ้ง","กระพือ","กระทืบ","กระทำ","กระตุ้น","กระเพื่อม","กระด้าง","กระชับ","กระจกตา","กระบองเพชร","กระชากเสียง","กระจัดกระจาย"]},{"head":"ประ","words":["ประตู","ประเทศ","ประโยชน์","ประวัติ","ประธาน","ประมุข","ประกัน","ประปา","ประเภท","ประมง","ประโยค","ประคอง","ประจบ","ประทับ","ประกอบ","ประหาร","ประสาน","ประเมิน","ประท้วง","ประลอง","ประณาม","ประมาณ","ประณีต","ประหลาด","ประเสริฐ","ประจักษ์","ประชาชน","ประเพณี","ประคองตัว","ประกอบอาชีพ"]},{"head":"พิ","words":["พิกัด","พิสูจน์","พิมาน","พิราบ","พิรุณ","พิภพ","พิบัติ","พินัย","พิพัฒน์","พิธี","พิชัย","พิฆาต","พิจารณ์","พิทักษ์","พินาศ","พินิจ","พิพากษ์","พิชิต","พิลาป","พิโรธ","พิการ","พิเศษ","พิลึก","พิศวง","พิบูล","พิมล","พิธีกร","พิธีกรรม","พิธีการ","พิถีพิถัน"]},{"head":"ชะ","words":["ชะตา","ชะนี","ชะพลู","ชะมด","ชะเนาะ","ชะลอม","ชะวาก","ชะอม","ชะแลง","ชะเอม","ชะโด","ชะฉ่า","ชะเงื้อม","ชะวาด","ชะง่อน","ชะงัก","ชะลอ","ชะล้าง","ชะเง้อ","ชะแง้","ชะงาบ","ชะง้ำ","ชะล่า","ชะงัด","ชะงุ้ม","ชะรอย","ชะตากรรม","ชะลอตัว","ชะงักงัน","ชะดีชะร้าย"]},{"head":"ของ","words":["ของขวัญ","ของเล่น","ของใช้","ของกิน","ของฝาก","ของว่าง","ของหวาน","ของคาว","ของแห้ง","ของสด","ของชำ","ของแถม","ของกลาง","ของป่า","ของขลัง","ของหลวง","ของเถื่อน","ของโปรด","ของแท้","ของปลอม","ของเสีย","ของเก่า","ของดี","ของจริง","ของขึ้น","ของค้าง","ของขบเคี้ยว","ของชำร่วย","ของโบราณ","ของที่ระลึก"]}];
+
+/* ---------- utilities ---------- */
+const $ = (id) => document.getElementById(id);
+const shuffle = (a) => {
+  const r = a.slice();
+  for (let i = r.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [r[i], r[j]] = [r[j], r[i]];
+  }
+  return r;
+};
+const show = (id) => {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+};
+/* A..Z, AA..AD */
+const label = (i) => i < 26 ? String.fromCharCode(65 + i)
+                            : "A" + String.fromCharCode(65 + i - 26);
+
+/* สุ่มว่า "ชุด A" คือชุดไหน — ทุกครั้งที่โหลดหน้าใหม่ */
+const decks = shuffle(SETS).map((s, i) => ({ head: s.head, words: s.words, label: label(i) }));
+
+/* ---------- sound (WebAudio, ไม่ต้องโหลดไฟล์) ---------- */
+let AC = null;
+function audio(){
+  if (!AC) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    AC = new Ctx();
+  }
+  if (AC.state === "suspended") AC.resume();
+  return AC;
+}
+function tone(freq, at, dur, type, peak, glideTo, cutoff){
+  const ac = audio(); if (!ac) return;
+  const osc = ac.createOscillator();
+  const g = ac.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, at);
+  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, at + dur);
+  let node = osc;
+  if (cutoff) {
+    const lp = ac.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.setValueAtTime(cutoff, at);
+    osc.connect(lp); node = lp;
+  }
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  node.connect(g); g.connect(ac.destination);
+  osc.start(at); osc.stop(at + dur + 0.03);
+}
+/* ถูก = สว่าง สูงขึ้น สองโน้ต */
+function sfxOk(){
+  const ac = audio(); if (!ac) return;
+  const t = ac.currentTime + 0.005;
+  tone(784.0, t,        0.085, "triangle", 0.16);
+  tone(1174.7, t + 0.075, 0.16, "triangle", 0.18);
+}
+/* ข้าม = ทึบ ต่ำลง หนึ่งโน้ต */
+function sfxSkip(){
+  const ac = audio(); if (!ac) return;
+  const t = ac.currentTime + 0.005;
+  tone(233.1, t, 0.13, "sawtooth", 0.10, 155.6, 900);
+  tone(155.6, t + 0.05, 0.14, "sine", 0.12, 110.0);
+}
+/* ปลดล็อกเสียงตั้งแต่การแตะครั้งแรก (นโยบาย autoplay ของเบราว์เซอร์) */
+["pointerdown", "touchstart", "keydown"].forEach(ev =>
+  window.addEventListener(ev, () => { const ac = audio(); if (ac && ac.state === "suspended") ac.resume(); }, { passive: true })
+);
+
+function sfxTap(){
+  const ac = audio(); if (!ac) return;
+  tone(440, ac.currentTime + 0.005, 0.05, "sine", 0.07);
+}
+
+/* ---------- state ---------- */
+let deck = null, queue = [], score = 0, total = 0, skipped = 0, locked = false, lockTimer = null;
+
+/* ---------- 1 : grid ---------- */
+$("setGrid").innerHTML = decks.map(d => `
+  <button class="tile" data-label="${d.label}">
+    <b class="${d.label.length > 1 ? "sm" : ""}">${d.label}</b>
+    <span>${d.words.length} คำ</span>
+  </button>`).join("");
+
+$("setGrid").addEventListener("click", (e) => {
+  const tile = e.target.closest(".tile");
+  if (!tile) return;
+  audio();
+  sfxTap();
+  deck = decks.find(d => d.label === tile.dataset.label);
+  $("readyBadge").textContent = "ชุด " + deck.label;
+  show("screen-ready");
+});
+
+/* ---------- 2 : ready ---------- */
+$("backHome").onclick = () => { sfxTap(); show("screen-home"); };
+
+function beginRound(){
+  total = deck.words.length;
+  queue = shuffle(deck.words);
+  score = 0; skipped = 0; locked = false;
+  $("scoreNum").textContent = "0";
+  $("scoreOf").textContent = "/ " + total;
+  $("maxScore").textContent = total;
+  $("bar").style.width = "0%";
+  $("leftNum").textContent = "เหลือ " + total + " คำ";
+  show("screen-play");
+  paint(queue[0]);
+}
+$("startBtn").onclick = () => { audio(); sfxTap(); beginRound(); };
+
+/* ---------- 3 : play ---------- */
+function paint(word){
+  const el = $("word");
+  el.textContent = word;
+  el.style.animation = "none";
+  void el.offsetWidth;
+  el.style.animation = "";
+}
+function refreshHud(){
+  $("scoreNum").textContent = score;
+  $("leftNum").textContent = "เหลือ " + queue.length + " คำ";
+  $("bar").style.width = (score / total * 100) + "%";
+}
+function answer(correct){
+  if (locked || !queue.length) return;
+  locked = true;
+  $("actions").classList.add("lock");
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(() => { locked = false; $("actions").classList.remove("lock"); }, 160);
+
+  const w = queue.shift();
+  if (correct) {
+    score++;
+    sfxOk();
+  } else {
+    skipped++;
+    queue.push(w);          // คำที่ข้ามไปต่อท้ายคิว -> วนมาหลังคำที่เหลือในรอบนี้
+    sfxSkip();
+  }
+  refreshHud();
+  if (!queue.length) return finish();
+  paint(queue[0]);
+}
+$("okBtn").onclick = () => answer(true);
+$("skipBtn").onclick = () => answer(false);
+$("quitBtn").onclick = () => { sfxTap(); show("screen-home"); };
+
+/* ---------- 4 : done ---------- */
+function finish(){
+  $("finalScore").textContent = score;
+  $("reveal").innerHTML =
+    `ชุด ${deck.label} · เสียงพยางค์แรก <b>“${deck.head}”</b><br>` +
+    (skipped ? `กดข้ามไป ${skipped} ครั้ง` : `ไม่มีการข้ามเลย`);
+  show("screen-done");
+}
+$("againBtn").onclick = () => { sfxTap(); beginRound(); };
+$("homeBtn").onclick = () => { sfxTap(); show("screen-home"); };
+
+/* ---------- keyboard ---------- */
+document.addEventListener("keydown", (e) => {
+  const onPlay = $("screen-play").classList.contains("active");
+  const onReady = $("screen-ready").classList.contains("active");
+  if (onPlay) {
+    if (e.key === "ArrowRight" || e.key === "Enter" || e.key === " ") { e.preventDefault(); answer(true); }
+    if (e.key === "ArrowLeft" || e.key === "Backspace") { e.preventDefault(); answer(false); }
+    if (e.key === "Escape") show("screen-home");
+    return;
+  }
+  if (onReady) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); audio(); beginRound(); }
+    if (e.key === "Escape") show("screen-home");
+  }
+});
+
+/* debug hook (ใช้ทดสอบอัตโนมัติ) */
+window.__game = {
+  get score(){ return score; },
+  get queue(){ return queue.slice(); },
+  get skipped(){ return skipped; },
+  get locked(){ return locked; },
+  answer, beginRound,
+  pick(i){ deck = decks[i]; beginRound(); },
+  map(){ return decks.map(d => d.label + ":" + d.head).join(" "); },
+  sfxOk, sfxSkip,
+  audioState(){ return AC ? AC.state : "none"; }
+};
+</script>
+</body>
+</html>
